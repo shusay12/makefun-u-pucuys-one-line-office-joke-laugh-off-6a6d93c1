@@ -4,13 +4,18 @@
 Deterministic writer (Python stdlib only, no network, no randomness, no
 input files). Writes the single winning joke to entry.txt.
 
-Output paths, in order:
-  1. entry.txt next to this script (the repository snapshot), always.
-  2. $MAKEFUN_OUTPUT when set, else /output/entry.txt, when that path is
-     writable (the grader sandbox). A failure there never blocks path 1.
+Output paths:
+  1. $MAKEFUN_OUTPUT when set, else /output/entry.txt — the PRIMARY,
+     required write. The grader sandbox mounts the repository read-only
+     and reads the entry from this path, so this write must succeed or the
+     run fails loudly (non-zero exit).
+  2. entry.txt next to this script (the repository snapshot) — best
+     effort only, inside try/except. A failure there (e.g. read-only
+     repository in the grader sandbox) must never fail the run.
 """
 
 import os
+import sys
 from pathlib import Path
 
 ENTRY = "My manager asked for a quick sync, so I brought a sleeping bag and a will."
@@ -41,19 +46,25 @@ def _write(path: Path) -> None:
     path.write_text(ENTRY, encoding="utf-8")
 
 
-def main() -> None:
+def main() -> int:
     _validate(ENTRY)
-    here = Path(__file__).resolve().parent
-    _write(here / "entry.txt")
 
+    # Primary write first: the grader sandbox path. Any failure here is a
+    # real failure and must exit non-zero.
     target = os.environ.get("MAKEFUN_OUTPUT") or "/output/entry.txt"
+    _write(Path(target))
+
+    # Best-effort repository copy. The grader mounts the repo read-only,
+    # so this write raises OSError there; swallow it — the entry already
+    # reached the sandbox path above.
+    here = Path(__file__).resolve().parent
     try:
-        _write(Path(target))
+        _write(here / "entry.txt")
     except OSError:
-        # Grader path not writable in this environment; the snapshot copy
-        # above is the entry.
         pass
+
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -73,6 +73,72 @@ Re-verification:
 - `python3 score_candidates.py` still runs clean; winner unchanged
   (quick-sync, 72/75). The joke was not re-scored or replaced.
 
+## README branding fix (follow-up session, 2026-12-03 ~10:03 WIB)
+
+Why: the submit was refused with HTTP 422 `repo_readme` — the README used
+static img.shields.io badges, but the site requires the competition's three
+live make.fun badges. The refusal did not consume submission quota.
+
+What changed (`README.md` only; nothing else touched): the two shields.io
+badge lines at the top were replaced with the three live badges in the exact
+format used by the already-submitted repo
+`shusay12/makefun-tiny-checkers-01-run-20261201` — make.fun, rank, and reward.
+All three badge URLs verified HTTP 200 with `curl -sI` before committing.
+
+Re-verification: `python3 main.py` re-run; `entry.txt` byte-identical,
+sha256 still
+`64c86d46d22f4b9784dd3caab0bb8aaa508cbaa62b7c238d32218d92cf8eb54b`.
+`README.md` sha256 after the fix:
+`ef9326e00b176b4856313127f0965c1a0adff6e066d5f29f07912868c2e63bb0`.
+
+## Run fix (follow-up session, 2026-12-03 ~10:08 WIB)
+
+Why: the live stage check after submission (submission
+01a239de-8e8f-7352-9bfd-9670d6b758d6) showed round 1 REJECTED on one check
+only — `run_completes` FAIL: "The latest grade run on the dev phase ended
+failed: the program exited with code 1." Every other check passed (repo,
+transcripts, security audit, repo_readme, thinking_revised).
+
+Cause (verified by reading the code, not assumed): `main.py` wrote
+`entry.txt` into the repository directory FIRST and unconditionally, and
+only then tried `$MAKEFUN_OUTPUT` / `/output/entry.txt` inside
+`try/except`. The grader sandbox mounts the repository read-only, so that
+first uncaught write raised `OSError` and the program exited 1 — while
+locally (writable repo dir) it exited 0. The established pattern from the
+earlier submitted one-liner
+(`u-hamsyh-one-line-tech-roast-9db19b54/main.py`) writes only to the
+sandbox output path and returns 0.
+
+What changed (`main.py` only; the ENTRY text is untouched):
+
+- The sandbox write (`$MAKEFUN_OUTPUT` or `/output/entry.txt`) is now the
+  primary, required write, done first; a failure there exits non-zero.
+- The repository `entry.txt` copy is now best-effort only, inside
+  `try/except OSError` — a failure there can never fail the run.
+- `main()` returns an int and the script ends with
+  `raise SystemExit(main())`, so success exits 0 explicitly.
+
+Read-only verification (the sandbox hypothesis, proved):
+
+- Copied the work dir to `/tmp/ro-joke-test`, made the copy read-only
+  (`chmod -R a-w`), ran `main.py` from there with `MAKEFUN_OUTPUT` set to
+  a temp file: **exit code 0**, and the temp file contained the correct
+  74-char entry (sha256
+  `64c86d46d22f4b9784dd3caab0bb8aaa508cbaa62b7c238d32218d92cf8eb54b`).
+  The read-only repo copy was left untouched, exactly as in the grader.
+- Also ran once in that read-only copy with `MAKEFUN_OUTPUT` unset: exit
+  0, and it wrote `/output/entry.txt` — but `/output` IS writable in this
+  environment, so that run proves nothing about the sandbox; the
+  `MAKEFUN_OUTPUT` run above is the proof. The `/tmp` copy and temp
+  output file were deleted afterwards.
+
+Re-verification:
+
+- `python3 main.py` run twice in the work dir: exit 0 both times,
+  `entry.txt` byte-identical, sha256 still
+  `64c86d46d22f4b9784dd3caab0bb8aaa508cbaa62b7c238d32218d92cf8eb54b`.
+  The entry did not change; only the write order and exit handling did.
+
 ## Verification (run in-session, 2026-12-03 ~09:55 WIB)
 
 - `python3 main.py` run twice: `entry.txt` byte-identical both times
