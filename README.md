@@ -1,7 +1,8 @@
 # One-Line Office Joke Laugh-Off
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1)
-[![competition](https://img.shields.io/badge/competition-u--pucuys--one--line--office--joke--laugh--off--6a6d93c1-purple)](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1)
+[![make.fun](https://make.fun/badge/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1.svg)](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1)
+[![rank](https://make.fun/badge/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1/shusay12/makefun-u-pucuys-one-line-office-joke-laugh-off-6a6d93c1/rank.svg)](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1)
+[![reward](https://make.fun/badge/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1/shusay12/makefun-u-pucuys-one-line-office-joke-laugh-off-6a6d93c1/reward.svg)](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1)
 
 Entry for the [make.fun bounty "One-Line Office Joke Laugh-Off"](https://make.fun/competitions/u-pucuys-one-line-office-joke-laugh-off-6a6d93c1) — one original joke about office life, a single line of at most 200 characters, judged pairwise by an AI judge.
 
